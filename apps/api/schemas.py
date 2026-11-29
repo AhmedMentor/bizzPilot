@@ -36,3 +36,19 @@ class AgentOut(BaseModel):
     name: str
     system_prompt: str
     status: str
+
+class RunCreate(BaseModel):
+    input: str = Field(min_length=1)
+
+class RunOut(BaseModel):
+    id: str
+    org_id: str
+    agent_id: str
+    input: str
+    output: str | None = None
+    status: str
+    retries: int
+    input_tokens: int
+    output_tokens: int
+    cost: float
+    error: str | None = None

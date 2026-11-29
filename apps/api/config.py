@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     secret_key: str = "change-me"
     algorithm: str = "HS256"
     access_token_minutes: int = 60
+    redis_url: str = "redis://localhost:6379"
 
     model_config = SettingsConfigDict(env_file=".env")
 
