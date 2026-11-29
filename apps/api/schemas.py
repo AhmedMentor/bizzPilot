@@ -16,3 +16,23 @@ class UserOut(BaseModel):
 class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+class TemplateOut(BaseModel):
+    id: str
+    type: str
+    name: str
+    description: str
+
+class AgentCreate(BaseModel):
+    template_id: str
+    name: str = Field(min_length=2)
+    system_prompt: str | None = None
+
+class AgentOut(BaseModel):
+    id: str
+    org_id: str
+    template_id: str
+    type: str
+    name: str
+    system_prompt: str
+    status: str

@@ -1,15 +1,18 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from db import db
-from routers import auth
+from routers import auth, agents
+from seed import seed_templates
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await db.users.create_index("email", unique=True)
+    await seed_templates()
     yield
 
 app = FastAPI(title="bizzPilot API", lifespan=lifespan)
 app.include_router(auth.router)
+app.include_router(agents.router)
 
 @app.get("/health")
 def health():

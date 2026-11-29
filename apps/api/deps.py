@@ -16,3 +16,7 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> dict:
     if not user:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "User not found")
     return user
+def require_org_admin(user: dict = Depends(get_current_user)) -> dict:
+    if user["role"] not in ("org_admin", "super_admin"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Admin access required")
+    return user
