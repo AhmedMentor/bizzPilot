@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from bson import ObjectId
 from db import db
 from jobs import redis_client, QUEUE_NAME
+from llm import generate
 
 MAX_RETRIES = 3
 # Illustrative prices in dollars per million tokens (real prices come from a config table later)
@@ -16,14 +17,7 @@ async def log(run_id, message, level="info"):
     )
 
 async def execute_agent(agent: dict, run: dict) -> dict:
-    """Placeholder agent. We replace this with a real LangGraph agent later."""
-    await asyncio.sleep(2)
-    answer = f"[{agent['name']}] Echo: {run['input']}"
-    return {
-        "output": answer,
-        "input_tokens": len(run["input"].split()),
-        "output_tokens": len(answer.split()),
-    }
+    return await generate(agent["system_prompt"], run["input"])
 
 async def process(run_id: str):
     oid = ObjectId(run_id)
@@ -60,11 +54,16 @@ async def process(run_id: str):
 async def main():
     print("Worker started. Waiting for jobs...")
     while True:
-        item = await redis_client.brpop(QUEUE_NAME, timeout=5)
+        try:
+            item = await redis_client.brpop(QUEUE_NAME, timeout=5)
+        except Exception as exc:
+            print(f"Redis error: {exc}. Retrying in 3 seconds...")
+            await asyncio.sleep(3)
+            continue
         if item:
             _, run_id = item
             print(f"Processing run {run_id}")
             await process(run_id)
-
+            
 if __name__ == "__main__":
     asyncio.run(main())
