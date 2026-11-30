@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from db import db
 from routers import auth, agents, runs, knowledge
 from seed import seed_templates
+from fastapi.middleware.cors import CORSMiddleware
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -11,6 +12,13 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(title="bizzPilot API", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 app.include_router(auth.router)
 app.include_router(agents.router)
 app.include_router(runs.router)
