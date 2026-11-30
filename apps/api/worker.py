@@ -4,6 +4,7 @@ from bson import ObjectId
 from db import db
 from jobs import redis_client, QUEUE_NAME
 from llm import generate
+from rag import retrieve
 
 MAX_RETRIES = 3
 # Illustrative prices in dollars per million tokens (real prices come from a config table later)
@@ -17,7 +18,16 @@ async def log(run_id, message, level="info"):
     )
 
 async def execute_agent(agent: dict, run: dict) -> dict:
-    return await generate(agent["system_prompt"], run["input"])
+    prompt = run["input"]
+    passages = await retrieve(run["org_id"], agent["_id"], run["input"])
+    if passages:
+        context = "\n\n".join(passages)
+        prompt = (
+            "Use only the following company information to answer the question.\n\n"
+            f"COMPANY INFORMATION:\n{context}\n\n"
+            f"QUESTION: {run['input']}"
+        )
+    return await generate(agent["system_prompt"], prompt)
 
 async def process(run_id: str):
     oid = ObjectId(run_id)

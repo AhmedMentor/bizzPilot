@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash"
+    embedding_model: str = "gemini-embedding-001"
     model_config = SettingsConfigDict(env_file=".env")
 
 settings = Settings()

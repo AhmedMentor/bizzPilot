@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from db import db
-from routers import auth, agents, runs
+from routers import auth, agents, runs, knowledge
 from seed import seed_templates
 
 @asynccontextmanager
@@ -14,6 +14,7 @@ app = FastAPI(title="bizzPilot API", lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(agents.router)
 app.include_router(runs.router)
+app.include_router(knowledge.router)
 
 @app.get("/health")
 def health():
