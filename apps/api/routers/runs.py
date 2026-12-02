@@ -34,8 +34,11 @@ async def run_agent(agent_id: str, data: RunCreate, user: dict = Depends(get_cur
     return to_run_out(run)
 
 @router.get("/runs", response_model=list[RunOut])
-async def list_runs(user: dict = Depends(get_current_user)):
-    docs = await db.runs.find({"org_id": user["org_id"]}).sort("created_at", -1).to_list(100)
+async def list_runs(agent_id: str | None = None, user: dict = Depends(get_current_user)):
+    query = {"org_id": user["org_id"]}
+    if agent_id:
+        query["agent_id"] = parse_id(agent_id)
+    docs = await db.runs.find(query).sort("created_at", -1).to_list(100)
     return [to_run_out(d) for d in docs]
 
 @router.get("/runs/{run_id}", response_model=RunOut)
