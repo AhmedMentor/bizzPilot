@@ -38,9 +38,12 @@ export default function Sidebar() {
           bizzPilot
         </Link>
       </div>
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3">
+           <nav className="flex-1 space-y-1 overflow-y-auto px-3">
         <Link href="/agents" className={item(pathname === "/agents")}>
           All agents
+        </Link>
+        <Link href="/usage" className={item(pathname === "/usage")}>
+          Usage
         </Link>
         {agents.length > 0 && (
           <p className="px-3 pb-1 pt-5 text-xs font-medium text-[var(--muted)]">Your agents</p>

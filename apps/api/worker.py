@@ -59,8 +59,7 @@ async def process(run_id: str):
                     {"_id": oid}, {"$set": {"status": "failed", "error": str(exc)}}
                 )
             else:
-                await asyncio.sleep(2 ** attempt)
-
+                await asyncio.sleep(5 * 2 ** (attempt - 1))
 async def main():
     print("Worker started. Waiting for jobs...")
     while True:

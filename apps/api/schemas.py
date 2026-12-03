@@ -52,3 +52,5 @@ class RunOut(BaseModel):
     output_tokens: int
     cost: float
     error: str | None = None
+    created_at: datetime | None = None
+    finished_at: datetime | None = None
