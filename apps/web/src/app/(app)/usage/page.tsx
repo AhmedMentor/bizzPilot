@@ -50,8 +50,10 @@ export default function UsagePage() {
   const successRate = finished ? Math.round((done.length / finished) * 100) : 0;
   const tokens = list.reduce((sum, r) => sum + r.input_tokens + r.output_tokens, 0);
   const cost = list.reduce((sum, r) => sum + r.cost, 0);
-  const times = done.map(seconds).filter((s): s is number => s !== null);
-  const avgTime = times.length ? times.reduce((a, b) => a + b, 0) / times.length : 0;
+  const times = done
+    .filter((r) => r.started_at)
+    .map(seconds)
+    .filter((s): s is number => s !== null);  const avgTime = times.length ? times.reduce((a, b) => a + b, 0) / times.length : 0;
 
   const agentName = (id: string) => agents.find((a) => a.id === id)?.name ?? "Unknown";
   const statusColor = (s: string) =>
