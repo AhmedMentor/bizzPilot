@@ -35,6 +35,7 @@ async def process(run_id: str):
     if not run:
         return
     agent = await db.agents.find_one({"_id": run["agent_id"], "org_id": run["org_id"]})
+    await db.runs.update_one({"_id": oid}, {"$set": {"started_at": datetime.now(timezone.utc)}})
     for attempt in range(1, MAX_RETRIES + 1):
         try:
             await db.runs.update_one(

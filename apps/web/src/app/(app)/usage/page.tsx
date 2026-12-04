@@ -12,12 +12,14 @@ type Run = {
   cost: number;
   created_at: string | null;
   finished_at: string | null;
+  started_at: string | null;
 };
 type Agent = { id: string; name: string };
 
 function seconds(run: Run): number | null {
-  if (!run.created_at || !run.finished_at) return null;
-  return (new Date(run.finished_at).getTime() - new Date(run.created_at).getTime()) / 1000;
+  const start = run.started_at ?? run.created_at;
+  if (!start || !run.finished_at) return null;
+  return (new Date(run.finished_at).getTime() - new Date(start).getTime()) / 1000;
 }
 
 export default function UsagePage() {

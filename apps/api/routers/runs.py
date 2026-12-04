@@ -17,6 +17,7 @@ def to_run_out(r: dict) -> RunOut:
         error=r.get("error"),
         created_at=r.get("created_at"),
         finished_at=r.get("finished_at"),
+        started_at=r.get("started_at"),
     )
 
 @router.post("/agents/{agent_id}/run", response_model=RunOut, status_code=202)
