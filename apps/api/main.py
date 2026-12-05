@@ -1,9 +1,10 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from db import db
-from routers import auth, agents, runs, knowledge
+from routers import auth, agents, runs, knowledge, widget
 from seed import seed_templates
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -14,8 +15,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="bizzPilot API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
-    allow_credentials=True,
+    allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -23,6 +23,8 @@ app.include_router(auth.router)
 app.include_router(agents.router)
 app.include_router(runs.router)
 app.include_router(knowledge.router)
+app.include_router(widget.router)
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 @app.get("/health")
 def health():
