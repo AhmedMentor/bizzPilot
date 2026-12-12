@@ -10,7 +10,7 @@ async def generate(system_prompt: str, user_input: str) -> dict:
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_input},
         ],
-        options={"temperature": 0.3, "num_ctx": 2048},
+        options={"temperature": 0.1, "num_ctx": 2048, "num_predict": 100},
     )
     return {
         "output": response.message.content or "",

@@ -18,16 +18,22 @@ async def log(run_id, message, level="info"):
     )
 
 async def execute_agent(agent: dict, run: dict) -> dict:
-    prompt = run["input"]
     passages = await retrieve(run["org_id"], agent["_id"], run["input"])
-    if passages:
-        context = "\n\n".join(passages)
-        prompt = (
-            "Use only the following company information to answer the question.\n\n"
-            f"COMPANY INFORMATION:\n{context}\n\n"
-            f"QUESTION: {run['input']}"
-        )
-    return await generate(agent["system_prompt"], prompt)
+    context = "\n\n".join(passages) if passages else "No information found."
+    system = "You are a friendly support assistant for a shop. Reply in 1-2 short sentences."
+    prompt = (
+        "Use the INFO to answer. If the INFO does not contain the answer, reply exactly: "
+        "I'm not sure, please contact our support team.\n"
+        "If the customer only says hello, greet them and ask how you can help.\n\n"
+        f"INFO:\n{context}\n\n"
+        "Customer: hi\n"
+        "Assistant: Hello! How can I help you today?\n\n"
+        "Customer: Do you sell cars?\n"
+        "Assistant: I'm not sure, please contact our support team.\n\n"
+        f"Customer: {run['input']}\n"
+        "Assistant:"
+    )
+    return await generate(system, prompt)
 
 async def process(run_id: str):
     oid = ObjectId(run_id)
