@@ -7,6 +7,8 @@ from llm import generate
 from rag import retrieve
 
 MAX_RETRIES = 3
+GREETINGS = {"hi", "hello", "hey", "salam", "assalamualaikum",
+             "good morning", "good afternoon", "good evening"}
 # Illustrative prices in dollars per million tokens (real prices come from a config table later)
 INPUT_PRICE = 0.15
 OUTPUT_PRICE = 0.60
@@ -17,21 +19,24 @@ async def log(run_id, message, level="info"):
          "timestamp": datetime.now(timezone.utc)}
     )
 
+
 async def execute_agent(agent: dict, run: dict) -> dict:
+    if run["input"].strip().lower().strip("!.? ") in GREETINGS:
+     return {"output": "Hello! How can I help you today?",
+       "input_tokens": 0, "output_tokens": 0}
     passages = await retrieve(run["org_id"], agent["_id"], run["input"])
     context = "\n\n".join(passages) if passages else "No information found."
-    system = "You are a friendly support assistant for a shop. Reply in 1-2 short sentences."
+    system = (
+        "You are a friendly support assistant for a shop. Reply in 1-2 short sentences. "
+        "Answer only from the company information given."
+    )
     prompt = (
-        "Use the INFO to answer. If the INFO does not contain the answer, reply exactly: "
-        "I'm not sure, please contact our support team.\n"
-        "If the customer only says hello, greet them and ask how you can help.\n\n"
-        f"INFO:\n{context}\n\n"
-        "Customer: hi\n"
-        "Assistant: Hello! How can I help you today?\n\n"
-        "Customer: Do you sell cars?\n"
-        "Assistant: I'm not sure, please contact our support team.\n\n"
-        f"Customer: {run['input']}\n"
-        "Assistant:"
+        f"Company information:\n{context}\n\n"
+        f"Customer message: {run['input']}\n\n"
+        "If the customer is greeting you, greet them back. "
+        "Otherwise answer using the company information above. "
+        "If it does not contain the answer, say you don't have that information "
+        "and suggest contacting support."
     )
     return await generate(system, prompt)
 
@@ -67,6 +72,7 @@ async def process(run_id: str):
                 )
             else:
                 await asyncio.sleep(5 * 2 ** (attempt - 1))
+                
 async def main():
     print("Worker started. Waiting for jobs...")
     while True:

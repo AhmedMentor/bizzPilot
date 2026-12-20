@@ -3,12 +3,17 @@ from db import db
 from embeddings import embed
 
 def chunk_text(text: str, size: int = 800, overlap: int = 100) -> list[str]:
-    text = " ".join(text.split())
     chunks = []
-    start = 0
-    while start < len(text):
-        chunks.append(text[start:start + size])
-        start += size - overlap
+    for line in text.splitlines():
+        line = " ".join(line.split())
+        if not line:
+            continue
+        start = 0
+        while start < len(line):
+            chunks.append(line[start:start + size])
+            if start + size >= len(line):
+                break
+            start += size - overlap
     return chunks
 
 def cosine(a: list[float], b: list[float]) -> float:
@@ -17,7 +22,9 @@ def cosine(a: list[float], b: list[float]) -> float:
     norm_b = math.sqrt(sum(y * y for y in b))
     return dot / (norm_a * norm_b) if norm_a and norm_b else 0.0
 
-async def retrieve(org_id, agent_id, question: str, k: int = 3) -> list[str]:
+MIN_SCORE = 0.0  # we will set this after checking the printed scores
+
+async def retrieve(org_id, agent_id, question: str, k: int = 2) -> list[str]:
     chunks = await db.document_chunks.find(
         {"org_id": org_id, "agent_id": agent_id}
     ).to_list(1000)
@@ -28,4 +35,5 @@ async def retrieve(org_id, agent_id, question: str, k: int = 3) -> list[str]:
         ((cosine(query_vector, c["embedding"]), c["text"]) for c in chunks),
         reverse=True,
     )
-    return [text for score, text in scored[:k]]
+    print("SCORES:", [round(s, 3) for s, _ in scored[:k]], "|", question)
+    return [text for score, text in scored[:k] if score >= MIN_SCORE]
