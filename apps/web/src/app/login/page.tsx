@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { API_URL, setToken } from "@/lib/api";
+import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -66,6 +67,12 @@ export default function LoginPage() {
             {loading ? "Logging in..." : "Log in"}
           </button>
         </form>
+                <p className="mt-5 text-center text-sm text-[var(--muted)]">
+          New here?{" "}
+          <Link href="/register" className="font-medium text-[var(--accent)] hover:underline">
+            Create an account
+          </Link>
+        </p>
       </div>
     </main>
   );

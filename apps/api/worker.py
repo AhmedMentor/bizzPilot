@@ -46,14 +46,14 @@ async def execute_agent(agent: dict, run: dict) -> dict:
     passages = await retrieve(run["org_id"], agent["_id"], run["input"])
     context = "\n\n".join(passages) if passages else "No information found."
     system = (
-        "You are a friendly support assistant for a shop. Reply in 1-2 short sentences. "
+        "You are a friendly support assistant for a food shop. "
+        "Reply in 1-2 short sentences. Do not start with Hello. "
         "Answer only from the company information given."
     )
     prompt = (
         f"Company information:\n{context}\n\n"
-        f"Customer message: {run['input']}\n\n"
-        "If the customer is greeting you, greet them back. "
-        "Otherwise answer using the company information above. "
+        f"Customer question: {run['input']}\n\n"
+        "Answer using the company information above. Include exact prices and times. "
         "If it does not contain the answer, say you don't have that information "
         "and suggest contacting support."
     )

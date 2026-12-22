@@ -1,12 +1,94 @@
 <!doctype html>
-<html>
-  <body style="font-family: sans-serif; padding: 40px">
-    <h1>Test Shop</h1>
-    <p>This is a demo website that uses the bizzPilot chat widget.</p>
-    <script
-      src="http://127.0.0.1:8000/static/widget.js"
-      data-agent-id="6b0ca2d559ff93930fd1c804"
-      data-title="Test Shop Support"
-    ></script>
-  </body>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Desi Bites | Fresh home-style food</title>
+  <style>
+    :root {
+      --paper: #f5f2ec; --surface: #fbfaf7; --ink: #1f1d1a; --muted: #6b665e;
+      --line: #e4dfd5; --sand: #ece7dc; --accent: #2f5d50; --warm: #b3402f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--paper); color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; }
+    .serif { font-family: Georgia, "Times New Roman", serif; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+    .logo { font-size: 26px; }
+    nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
+    nav a:hover { color: var(--ink); }
+    .hero { padding: 70px 0 60px; display: grid; gap: 40px; grid-template-columns: 1.2fr 1fr; align-items: center; }
+    .eyebrow { text-transform: uppercase; letter-spacing: .15em; font-size: 12px; color: var(--muted); }
+    h1 { font-size: 56px; line-height: 1.1; margin: 14px 0 18px; font-weight: 500; }
+    .lead { color: var(--muted); font-size: 18px; max-width: 460px; }
+    .btn { display: inline-block; margin-top: 28px; background: var(--accent); color: #fff;
+      padding: 13px 26px; border-radius: 12px; text-decoration: none; font-weight: 500; }
+    .hero-art { background: var(--sand); border-radius: 24px; min-height: 320px;
+      display: flex; align-items: center; justify-content: center; font-size: 120px; }
+    h2 { font-size: 34px; font-weight: 500; margin-bottom: 24px; }
+    .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+    .emoji { font-size: 54px; background: var(--sand); border-radius: 14px; height: 110px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+    .card h3 { font-size: 20px; font-weight: 500; }
+    .card p { color: var(--muted); font-size: 14px; margin: 6px 0 12px; }
+    .price { color: var(--accent); font-weight: 600; }
+    section { padding: 40px 0; }
+    .info { background: var(--sand); border-radius: 20px; padding: 32px;
+      display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .info h4 { font-size: 17px; margin-bottom: 4px; font-weight: 500; }
+    .info p { color: var(--muted); font-size: 14px; }
+    footer { padding: 40px 0; color: var(--muted); font-size: 14px; }
+    @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } h1 { font-size: 40px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo serif">Desi Bites</div>
+      <nav><a href="#menu">Menu</a><a href="#visit">Visit us</a></nav>
+    </header>
+
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Fresh. Home-style. Made daily.</p>
+        <h1 class="serif">Food that tastes like home.</h1>
+        <p class="lead">Slow-cooked curries, fresh naan and hot chai, made every morning with simple ingredients.</p>
+        <a class="btn" href="#menu">See the menu</a>
+      </div>
+      <div class="hero-art">🍛</div>
+    </div>
+
+    <section id="menu">
+      <h2 class="serif">Today's menu</h2>
+      <div class="grid">
+        <div class="card"><div class="emoji">🍛</div><h3 class="serif">Chicken Biryani</h3>
+          <p>Fragrant rice layered with spiced chicken.</p><span class="price">Rs. 450</span></div>
+        <div class="card"><div class="emoji">🍲</div><h3 class="serif">Chicken Karahi</h3>
+          <p>Tomato and ginger karahi, cooked in a wok.</p><span class="price">Rs. 1,400</span></div>
+        <div class="card"><div class="emoji">🫓</div><h3 class="serif">Garlic Naan</h3>
+          <p>Fresh from the tandoor, brushed with butter.</p><span class="price">Rs. 80</span></div>
+        <div class="card"><div class="emoji">🍵</div><h3 class="serif">Doodh Patti Chai</h3>
+          <p>Strong, creamy tea, served hot.</p><span class="price">Rs. 120</span></div>
+      </div>
+    </section>
+
+    <section id="visit">
+      <div class="info">
+        <div><h4 class="serif">Opening hours</h4><p>Monday to Saturday, 9 am to 6 pm. Closed on Sundays.</p></div>
+        <div><h4 class="serif">Questions?</h4><p>Use the chat on the bottom right and our assistant will help.</p></div>
+        <div><h4 class="serif">Contact</h4><p>support@testshop.com<br />051-1234567</p></div>
+      </div>
+    </section>
+
+    <footer>Desi Bites · Demo site for the bizzPilot chat widget</footer>
+  </div>
+
+  <script
+    src="http://127.0.0.1:8000/static/widget.js"
+    data-agent-id="6b2af1b9ef63c130f10e290b"
+    data-title="Desi Bites Support"
+  ></script>
+</body>
 </html>
