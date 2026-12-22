@@ -11,8 +11,9 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash"
     gemini_fallback_model: str = "gemini-2.5-flash"
     ollama_url: str = "http://localhost:11434"
-    llm_model: str = "llama3.2:1b-instruct-q4_K_M"
+    marketing_model: str = "llama3.2:3b"   
     embedding_model: str = "nomic-embed-text"
     model_config = SettingsConfigDict(env_file=".env")
+
 
 settings = Settings()

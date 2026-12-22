@@ -5,6 +5,7 @@ from db import db
 from jobs import redis_client, QUEUE_NAME
 from llm import generate
 from rag import retrieve
+from config import settings
 
 MAX_RETRIES = 3
 GREETINGS = {"hi", "hello", "hey", "salam", "assalamualaikum",
@@ -20,10 +21,28 @@ async def log(run_id, message, level="info"):
     )
 
 
+async def run_marketing(agent: dict, run: dict) -> dict:
+    passages = await retrieve(run["org_id"], agent["_id"], run["input"])
+    brand = "\n".join(passages[:2]) if passages else ""
+    system = agent.get("system_prompt") or "You are a marketing specialist."
+    prompt = (
+        (f"Brand information:\n{brand}\n\n" if brand else "")
+        + f"Task: {run['input']}\n\n"
+        "Write only the finished post: a catchy headline, 2 or 3 short sentences, "
+        "a call to action such as Shop now or Visit us today, and 3 hashtags. "
+        "Then on a new last line write IMAGE IDEA: followed by one sentence "
+        "describing a photo that fits this post. "
+        "Do not use quotation marks. Do not explain anything."
+    )
+    return await generate(system, prompt, max_tokens=250, temperature=0.7,
+                          model=settings.marketing_model)
+
 async def execute_agent(agent: dict, run: dict) -> dict:
+    if agent.get("type") == "marketing":
+        return await run_marketing(agent, run)
     if run["input"].strip().lower().strip("!.? ") in GREETINGS:
-     return {"output": "Hello! How can I help you today?",
-       "input_tokens": 0, "output_tokens": 0}
+        return {"output": "Hello! How can I help you today?",
+                "input_tokens": 0, "output_tokens": 0}
     passages = await retrieve(run["org_id"], agent["_id"], run["input"])
     context = "\n\n".join(passages) if passages else "No information found."
     system = (
