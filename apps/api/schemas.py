@@ -56,3 +56,4 @@ class RunOut(BaseModel):
     created_at: datetime | None = None
     finished_at: datetime | None = None
     started_at: datetime | None = None
+    image_url: str | None = None

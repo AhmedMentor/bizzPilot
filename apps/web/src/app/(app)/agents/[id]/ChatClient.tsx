@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { apiFetch, TYPE_LABELS } from "@/lib/api";
+import { API_URL, apiFetch, TYPE_LABELS } from "@/lib/api";
 
 type Agent = { id: string; name: string; type: string };
 type Run = {
@@ -13,6 +13,7 @@ type Run = {
   input_tokens: number;
   output_tokens: number;
   cost: number;
+  image_url: string | null;
 };
 type Doc = { id: string; filename: string; chunks: number };
 
@@ -28,6 +29,7 @@ export default function AgentChatPage() {
   const [error, setError] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [imageBusy, setImageBusy] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -83,6 +85,21 @@ export default function AgentChatPage() {
       setError(err instanceof Error ? err.message : "Could not send your message");
     } finally {
       setSending(false);
+    }
+  }
+  
+  async function generateImage(runId: string) {
+    setImageBusy(runId);
+    setError("");
+    try {
+      const data = await apiFetch(`/runs/${runId}/image`, { method: "POST" });
+      setRuns((prev) =>
+        prev.map((r) => (r.id === runId ? { ...r, image_url: data.image_url } : r))
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not generate the image");
+    } finally {
+      setImageBusy(null);
     }
   }
 
@@ -156,6 +173,22 @@ export default function AgentChatPage() {
                           <span>{run.input_tokens + run.output_tokens} tokens</span>
                           <span>${run.cost.toFixed(6)}</span>
                         </p>
+                                                {run.image_url && (
+                          <img
+                            src={`${API_URL}${run.image_url}`}
+                            alt="Generated for this post"
+                            className="mt-4 w-full max-w-md rounded-xl border border-[var(--line)]"
+                          />
+                        )}
+                        {agent?.type === "marketing" && !run.image_url && (
+                          <button
+                            onClick={() => generateImage(run.id)}
+                            disabled={imageBusy === run.id}
+                            className="mt-3 rounded-lg border border-[var(--line)] px-3.5 py-2 text-sm hover:bg-[var(--sand)] disabled:opacity-50"
+                          >
+                            {imageBusy === run.id ? "Generating image..." : "Generate image"}
+                          </button>
+                        )}
                       </>
                     )}
                     {run.status === "failed" && (

@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     ollama_url: str = "http://localhost:11434"
     llm_model: str = "llama3.2:3b"
     marketing_model: str = "llama3.2:3b"
+    cloudflare_account_id: str = ""
+    cloudflare_api_token: str = ""
     embedding_model: str = "nomic-embed-text"
     model_config = SettingsConfigDict(env_file=".env")
 
